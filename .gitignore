@@ -1,0 +1,25 @@
+# Raw/processed data (check dataset licence before ever committing)
+02_Data/Raw/*.csv
+02_Data/Processed/*.csv
+02_Data/Processed/*.parquet
+
+# Secrets
+.env
+*.env
+
+# Python
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# OS/editor
+.DS_Store
+Thumbs.db
+~$*
+
+# Power BI data exports
+06_PowerBI/data/*.csv
+02_Data/Processed/dashboard_data/
+
+02_Data/Processed/**/*.csv

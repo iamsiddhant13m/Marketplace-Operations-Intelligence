@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Marketplace delivery review</title>
+<meta name="description" content="Two-page analytics review of an e-commerce marketplace: the business question, the data and method, what the numbers show, and a solution for late deliveries.">
+<meta name="claude:search" content="Two-page business analytics presentation on Olist, a Brazilian e-commerce marketplace, 2016 to 2018. Page one states the question, the data and method, six key figures and four charts, ending with the main issue. Page two gives the solution: a target late-rate what-if, bar and donut charts, the data model and an action plan. Light, minimal report style.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Plain report look: white cards on a pale grey page, one blue, one muted terracotta for "late". */
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --line: #e1e5ea; --ink: #1c2530; --ink2: #5d6978; --ink3: #8a94a3;
+    --blue: #4a729c; --blue-l: #e4edf6; --grey: #c9d0da; --late: #c07a54; --late-l: #f9ede4; --teal: #5b9690; --teal-l: #e6f1ef; --plum: #8a82b4; --plum-l: #eceaf5;
+    --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: light; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 14px; line-height: 1.5;
+         padding: 0 max(16px, env(safe-area-inset-right, 0px)) 56px max(16px, env(safe-area-inset-left, 0px)); }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 60; }
+  .num { font-variant-numeric: tabular-nums; }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+
+  .top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50; background: var(--bg); border-bottom: 1px solid var(--line); margin: 0 calc(-1 * max(16px, 0px)); padding: 12px 16px 0; }
+  .top-in { max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 20px; }
+  .brand { padding-bottom: 10px; }
+  .brand small { display: block; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink3); font-weight: 600; }
+  .brand b { font-size: 16px; font-weight: 700; }
+  nav { display: flex; gap: 4px; }
+  nav button { font: inherit; font-weight: 600; font-size: 13.5px; color: var(--ink2); background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 14px; cursor: pointer; min-height: 40px; }
+  nav button:hover { color: var(--ink); }
+  nav button[aria-selected="true"] { color: var(--blue); border-bottom-color: var(--blue); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  .page { display: none; padding-top: 26px; }
+  .page.on { display: block; animation: in .35s ease-out; }
+  @keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .sec { margin-top: 34px; }
+  .sec:first-child { margin-top: 0; }
+  .sec-h { display: flex; align-items: baseline; gap: 10px; margin: 0 0 12px; }
+  .sec-n { font-size: 12px; font-weight: 700; color: var(--blue); letter-spacing: .06em; }
+  h1 { font-size: clamp(24px, 3.6vw, 34px); line-height: 1.15; margin: 0 0 8px; letter-spacing: -.01em; text-wrap: balance; }
+  h2 { font-size: 18px; margin: 0; letter-spacing: -.005em; }
+  h3 { font-size: 14px; margin: 0 0 2px; }
+  p { margin: 0 0 8px; }
+  .lede { color: var(--ink2); max-width: 70ch; font-size: 15px; text-wrap: pretty; }
+  .note { font-size: 12px; color: var(--ink2); margin: 0 0 10px; }
+  .muted { color: var(--ink2); }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; min-width: 0; }
+  .grid { display: grid; gap: 12px; }
+  .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .g6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (max-width: 960px) { .g6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 720px) { .g2, .g3 { grid-template-columns: minmax(0, 1fr); } .g6 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .q { border-left: 3px solid var(--blue); background: var(--card); border-radius: 0 8px 8px 0; padding: 14px 18px; border-top: 1px solid var(--line); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .q b { font-size: 17px; }
+  ol.sub { margin: 8px 0 0; padding-left: 20px; color: var(--ink2); }
+  ol.sub li { margin: 2px 0; }
+
+  .step { display: flex; gap: 10px; }
+  .step i { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--blue-l); color: var(--blue); font-style: normal; font-weight: 700; font-size: 12px; display: grid; place-items: center; margin-top: 1px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 11.5px; color: var(--ink2); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  td.r, th.r { text-align: right; }
+  .tw { overflow-x: auto; }
+
+  .kpi .l { font-size: 12px; color: var(--ink2); font-weight: 600; }
+  .kpi .v { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin: 3px 0 1px; color: var(--ink); }
+  .kpi .v.late { color: var(--late); }
+  .kpi .s { font-size: 11.5px; color: var(--ink3); min-height: 16px; }
+  .kpi .t { display: block; font-size: 10px; color: var(--ink3); text-transform: uppercase; letter-spacing: .07em; font-weight: 600; margin-bottom: 4px; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; min-height: 32px; }
+  .filters .lab { font-size: 12px; color: var(--ink2); }
+  .chip { font: inherit; font-size: 12.5px; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; min-height: 32px; cursor: pointer; }
+  .chip:hover { border-color: var(--blue); }
+  .chip.on { background: var(--blue-l); border-color: var(--blue); color: var(--blue); }
+
+  .chart { position: relative; height: 250px; }
+  .chart.tall { height: 290px; }
+  .bars { display: grid; gap: 4px; }
+  .rev { display: flex; align-items: flex-end; gap: 10px; height: 190px; padding-top: 4px; }
+  .rev div.c { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 5px; }
+  .rev .b { width: 100%; max-width: 56px; background: var(--late); border-radius: 3px 3px 0 0; height: 0; transition: height .7s ease-out; opacity: .85; }
+  .rev .c.first .b { background: var(--blue); opacity: 1; }
+  .rev .val { font-weight: 700; font-size: 14px; } .rev .lb { font-size: 11px; color: var(--ink2); text-align: center; min-height: 28px; }
+
+  .issue { border: 1px solid var(--late); background: var(--late-l); border-radius: 8px; padding: 18px 20px; }
+  .issue h2 { color: var(--late); }
+  .issue ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .issue li { display: flex; gap: 10px; }
+  .issue li::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--late); margin-top: 8px; }
+  .flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+  @media (max-width: 720px) { .flow { grid-template-columns: minmax(0, 1fr); } }
+  .flow div { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font-size: 13px; }
+  .flow b { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink3); margin-bottom: 2px; }
+
+  .nextrow { display: flex; justify-content: space-between; margin-top: 26px; gap: 10px; }
+  .btn { font: inherit; font-weight: 600; font-size: 13.5px; color: #fff; background: var(--blue); border: 0; border-radius: 6px; padding: 10px 16px; cursor: pointer; min-height: 40px; }
+  .btn.ghost { color: var(--blue); background: var(--card); border: 1px solid var(--line); }
+  .btn:hover { filter: brightness(1.06); }
+
+  .slider { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 6px 0 12px; }
+  input[type=range] { flex: 1 1 220px; accent-color: var(--blue); height: 28px; }
+  .tag { display: inline-block; font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink2); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; background: var(--bg); }
+  svg text { font-family: var(--font); }
+  footer { margin-top: 34px; font-size: 12px; color: var(--ink2); max-width: 95ch; border-top: 1px solid var(--line); padding-top: 12px; }
+  .ok { font-size: 12px; color: var(--ink2); margin-top: 8px; }
+  .ok b { color: #2e7d4f; }
+
+  /* page 3: hierarchy chart */
+  .tree { margin-top: 6px; }
+  .root { width: min(360px, 100%); margin: 0 auto; text-align: center; background: var(--card); border: 1px solid var(--ink3); border-radius: 8px; padding: 12px 16px; }
+  .root b { font-size: 16px; } .root span { display: block; font-size: 12px; color: var(--ink2); }
+  .stem { width: 1px; height: 22px; background: var(--grey); margin: 0 auto; }
+  .branches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; position: relative; }
+  .branches::before { content: ""; position: absolute; top: 0; left: 12.5%; right: 12.5%; height: 1px; background: var(--grey); }
+  .col { position: relative; padding-top: 22px; display: flex; flex-direction: column; align-items: stretch; transition: opacity .25s; }
+  .col::before { content: ""; position: absolute; top: 0; left: 50%; width: 1px; height: 22px; background: var(--grey); }
+  .col.dim { opacity: .4; }
+  .bx { font: inherit; text-align: left; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--acc); border-radius: 8px; padding: 11px 12px; cursor: pointer; width: 100%; }
+  .bx:hover { border-color: var(--acc); }
+  .bx h3 { font-size: 14.5px; margin: 0 0 3px; } .bx .kp { font-size: 11.5px; color: var(--ink2); }
+  .bx .kp b { color: var(--ink); }
+  .leaves { display: grid; gap: 0; }
+  .leaf { position: relative; margin-top: 22px; background: var(--tint); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px 10px 38px; font-size: 13px; }
+  .leaf::before { content: ""; position: absolute; top: -22px; left: 50%; width: 1px; height: 22px; background: var(--grey); }
+  .leaf i { position: absolute; left: 10px; top: 10px; width: 20px; height: 20px; border-radius: 50%; background: var(--card); border: 1px solid var(--acc); color: var(--acc); font-style: normal; font-weight: 700; font-size: 11.5px; display: grid; place-items: center; }
+  .leaf b { display: block; font-weight: 650; line-height: 1.3; }
+  .leaf span { display: block; font-size: 11.5px; color: var(--ink2); margin-top: 3px; }
+  .leaf span em { font-style: normal; font-weight: 700; color: var(--ink); }
+  .a1 { --acc: var(--late); --tint: var(--late-l); } .a2 { --acc: var(--teal); --tint: var(--teal-l); } .a3 { --acc: var(--blue); --tint: var(--blue-l); } .a4 { --acc: var(--plum); --tint: var(--plum-l); }
+  @media (max-width: 960px) { .branches { grid-template-columns: minmax(0, 1fr); } .branches::before, .col::before { display: none; } .col { padding-top: 0; margin-bottom: 8px; } .root + .stem { display: none; } }
+  .links { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 12px; }
+  .links a { color: var(--blue); text-decoration: none; border-bottom: 1px dotted var(--blue); }
+  .links a:hover { border-bottom-style: solid; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print { .top, .nextrow, .filters { display: none; } .page { display: block !important; } body { background: #fff; } }
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <div class="brand"><small>Olist marketplace · Brazil · 2016 to 2018</small><b>Delivery performance review</b></div>
+  <nav role="tablist" aria-label="Pages">
+    <button role="tab" id="tab-evidence" aria-selected="true" aria-controls="p1" data-go="evidence">1 · Question and evidence</button>
+    <button role="tab" id="tab-solution" aria-selected="false" aria-controls="p2" data-go="solution">2 · Solution</button>
+    <button role="tab" id="tab-plan" aria-selected="false" aria-controls="p3" data-go="plan">3 · Action plan</button>
+  </nav>
+</div></div>
+
+<div class="wrap">
+
+<!-- ================= PAGE 1 ================= -->
+<main class="page on" id="p1" role="tabpanel" aria-labelledby="tab-evidence">
+
+  <section class="sec">
+    <div class="sec-h"><span class="sec-n">01</span><h2>The question</h2></div>
+    <div class="q">
+      <b>Where does the marketplace lose value, and what should operations fix first?</b>
+      <ol class="sub">
+        <li>How big is the business and where do the sales come from?</li>
+        <li>How reliable is delivery, and which states and sellers are late?</li>
+        <li>Do late deliveries hurt customer reviews?</li>
+        <li>What is it worth to fix, and what should be done first?</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="sec-n">02</span><h2>Data and method</h2></div>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Data</h3>
+        <p class="note">Public Olist dataset (Kaggle), 9 tables, Sep 2016 to Oct 2018. Row counts from the analytics layer.</p>
+        <div class="tw"><table>
+          <tr><th>Table</th><th class="r">Rows</th><th>Grain</th></tr>
+          <tr><td>fact_orders</td><td class="r num">99,441</td><td>one row per order</td></tr>
+          <tr><td>fact_order_items</td><td class="r num">112,650</td><td>one row per item</td></tr>
+          <tr><td>fact_payments</td><td class="r num">103,886</td><td>one row per payment</td></tr>
+          <tr><td>dim_customer</td><td class="r num">96,096</td><td>one row per customer ID</td></tr>
+          <tr><td>dim_seller</td><td class="r num">3,095</td><td>one row per seller</td></tr>
+          <tr><td>dim_product</td><td class="r num">32,951</td><td>one row per product</td></tr>
+        </table></div>
+      </div>
+      <div class="card">
+        <h3>Method</h3>
+        <div class="grid" style="gap:10px;margin-top:8px">
+          <div class="step"><i>1</i><div><b>Load and clean in MySQL.</b> Three layers: raw, staging, analytics. Raw data is never changed.</div></div>
+          <div class="step"><i>2</i><div><b>Analyse in SQL.</b> 25 queries on revenue, orders, delivery, sellers, customers, regions and categories.</div></div>
+          <div class="step"><i>3</i><div><b>Check the numbers.</b> 17 reconciliation checks and 22 SQL-vs-pandas checks, all passing. Money ties to the cent.</div></div>
+          <div class="step"><i>4</i><div><b>Test the ideas in Python.</b> 5 hypothesis tests with effect sizes, then seller and customer segmentation.</div></div>
+        </div>
+        <p class="note" style="margin-top:12px"><b>Definitions.</b> GMV = item price, freight excluded. Late = delivered after the estimated date. Exposure = order value tied to a problem; it is not lost revenue and not profit.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="sec-n">03</span><h2>What the numbers show</h2></div>
+    <div class="filters" id="chips"></div>
+    <div class="grid g6" id="kpis"></div>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="card"><h3>Sales by month</h3><p class="note">GMV in R$. Click a bar to focus a month. Grey = sparse months outside 2017-01 to 2018-08.</p><div class="chart"><canvas id="c1"></canvas></div></div>
+      <div class="card"><h3>Late rate by state</h3><p class="note">Top 10 states with 100+ delivered orders. Click a bar to filter by state.</p><div class="chart"><canvas id="c2"></canvas></div></div>
+      <div class="card"><h3>Late rate by month</h3><p class="note">Share of delivered orders that arrived late. Dashed line = overall rate for the view.</p><div class="chart"><canvas id="c3"></canvas></div></div>
+      <div class="card"><h3>Review score by delivery delay</h3><p class="note">Average of the latest review per order, all data. An association, not proof of cause.</p><div class="rev" id="rev"></div></div>
+    </div>
+    <div class="ok" id="check"></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="sec-n">04</span><h2>The main issue</h2></div>
+    <div class="issue">
+      <h2>Late deliveries are the leak</h2>
+      <ul>
+        <li><span><b>How often.</b> 6.77% of delivered orders (6,534 of 96,470) arrive after the promised date. Worst states: AL 21.4%, MA 17.4%, SE 15.2%.</span></li>
+        <li><span><b>What it does.</b> Orders on time average 4.29 stars; orders 15+ days late average 1.72. The effect is large (Cliff's delta -0.64, n = 95,824).</span></li>
+        <li><span><b>What it is worth.</b> R$ 985.9K of order value, 7.25% of GMV, sits in late orders. This is exposure, not lost revenue.</span></li>
+        <li><span><b>Why it looks fixable.</b> About half of scored late orders come from the top 10% of sellers, and seller size does not explain lateness.</span></li>
+      </ul>
+      <div class="flow">
+        <div><b>Problem</b>Late delivery is frequent in some states and hurts reviews.</div>
+        <div><b>Evidence</b>SQL results reconciled and 5 statistical tests.
+          <span class="links"><a href="https://github.com/iamsiddhant13m/Marketplace-Operations-Intelligence/blob/main/04_SQL_Analysis/Delivery_Analysis.sql" target="_blank" rel="noopener">Delivery SQL</a><a href="https://github.com/iamsiddhant13m/Marketplace-Operations-Intelligence/blob/main/04_SQL_Analysis/Seller_Analysis.sql" target="_blank" rel="noopener">Seller SQL</a><a href="https://github.com/iamsiddhant13m/Marketplace-Operations-Intelligence/blob/main/04_SQL_Analysis/SQL_Reconciliation.sql" target="_blank" rel="noopener">Reconciliation SQL</a><a href="https://github.com/iamsiddhant13m/Marketplace-Operations-Intelligence/blob/main/05_Python/04_Hypothesis_Tests.ipynb" target="_blank" rel="noopener">Statistical tests</a></span></div>
+        <div><b>Answer</b>See the solution on page 2.</div>
+      </div>
+    </div>
+    <div class="nextrow"><span></span><button class="btn" data-go="solution">See the solution →</button></div>
+  </section>
+</main>
+
+<!-- ================= PAGE 2 ================= -->
+<main class="page" id="p2" role="tabpanel" aria-labelledby="tab-solution">
+
+  <section class="sec">
+    <div class="sec-h"><span class="sec-n">05</span><h2>The answer</h2></div>
+    <h1>Fix late deliveries where they concentrate: a small group of sellers and a few slow states.</h1>
+    <p class="lede">Start with coaching the 46 high-volume sellers flagged Fix first or Coach, then work on carrier options in the slowest states. Test tighter delivery estimates in a pilot.</p>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="sec-n">06</span><h2>What fixing it is worth</h2></div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="slider"><label for="tgt"><b>Target late rate</b> for every state above it</label>
+        <input id="tgt" type="range" min="3" max="10" step="0.01" value="6.77"><b class="num" id="tgtv">6.77%</b>
+        <span class="tag">Scenario</span></div>
+      <div class="grid g4" id="skpis"></div>
+      <p class="note" style="margin:10px 0 0" id="snote"></p>
+    </div>
+    <div class="grid g2">
+      <div class="card"><h3>Late orders avoided, by state</h3><p class="note">At the chosen target, top 8 states.</p><div class="chart tall"><canvas id="c4"></canvas></div></div>
+      <div class="card"><h3>Where late orders come from</h3><p class="note">Share of all late orders by customer state: top 5 states and the rest.</p><div class="chart tall"><canvas id="c5"></canvas></div></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="sec-n">07</span><h2>Why these actions</h2></div>
+    <div class="grid g3">
+      <div class="card"><h3>Sellers</h3><p class="muted">The top 10% of scored sellers hold 49.9% of scored late orders. Seller size has a negligible effect on late rate (effect 0.003).</p></div>
+      <div class="card"><h3>Regions</h3><p class="muted">Delivery time differs by state (effect 0.25, medium). Distance is a likely driver but was not controlled for.</p></div>
+      <div class="card"><h3>Estimates</h3><p class="muted">Orders are promised in 24.4 days on average and arrive in 12.5. Most arrive 8+ days early, so estimates look padded.</p></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="sec-n">08</span><h2>Action plan and data model</h2></div>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Action plan</h3><p class="note">Actions, owners and timing are proposals. Targets are left for the business to set.</p>
+        <div class="tw"><table>
+          <tr><th>Action</th><th>KPI</th><th>Owner</th><th>When</th></tr>
+          <tr><td>Agree late-rate targets with 46 Fix first / Coach sellers</td><td>Seller late %</td><td>Seller mgmt</td><td>30 days</td></tr>
+          <tr><td>Alert customers early on orders going late</td><td>Orders 8+ days late</td><td>Support</td><td>30 days</td></tr>
+          <tr><td>Review carriers in AL, MA, SE</td><td>State late %</td><td>Logistics</td><td>90 days</td></tr>
+          <tr><td>Pilot tighter delivery estimates in a few states</td><td>Promised vs actual days</td><td>Product</td><td>90 days</td></tr>
+        </table></div>
+        <p class="note" style="margin-top:10px">Other scenarios (all data): coaching the 46 sellers to the marketplace rate avoids about 436 late orders (R$ 65.8K). Scenarios overlap, so do not add them.</p>
+      </div>
+      <div class="card">
+        <h3>Data model</h3><p class="note">Star schema in MySQL (analytics layer). Facts in the middle, dimensions around them.</p>
+        <svg viewBox="0 0 520 300" width="100%" role="img" aria-label="Star schema: fact_orders, fact_order_items and fact_payments linked to customer, seller, product, date and geography dimensions">
+          <g stroke="#c9d0da" stroke-width="1.4" fill="none">
+            <path d="M205 150 L120 150"/><path d="M315 150 L400 150"/>
+            <path d="M260 120 L260 70"/><path d="M260 180 L260 232"/>
+            
+          </g>
+          <g font-size="11.5" text-anchor="middle">
+            <!-- facts -->
+            <rect x="205" y="120" width="110" height="60" rx="6" fill="#e4edf6" stroke="#4a729c"/><text x="260" y="146" font-weight="700" fill="#1c2530">fact_orders</text><text x="260" y="162" fill="#5d6978" font-size="10.5">99,441 rows</text>
+            <rect x="205" y="232" width="110" height="52" rx="6" fill="#e4edf6" stroke="#4a729c"/><text x="260" y="255" font-weight="700" fill="#1c2530">fact_order_items</text><text x="260" y="271" fill="#5d6978" font-size="10.5">112,650 rows</text>
+            <rect x="205" y="18" width="110" height="52" rx="6" fill="#e4edf6" stroke="#4a729c"/><text x="260" y="41" font-weight="700" fill="#1c2530">fact_payments</text><text x="260" y="57" fill="#5d6978" font-size="10.5">103,886 rows</text>
+            <!-- dims -->
+            <rect x="10" y="124" width="110" height="52" rx="6" fill="#fff" stroke="#8a94a3"/><text x="65" y="147" font-weight="700" fill="#1c2530">dim_customer</text><text x="65" y="163" fill="#5d6978" font-size="10.5">96,096 rows</text>
+            <rect x="400" y="124" width="110" height="52" rx="6" fill="#fff" stroke="#8a94a3"/><text x="455" y="147" font-weight="700" fill="#1c2530">dim_date</text><text x="455" y="163" fill="#5d6978" font-size="10.5">1,096 rows</text>
+          </g>
+          <!-- items to seller/product (drawn on the bottom) -->
+          <g stroke="#c9d0da" stroke-width="1.4" fill="none"><path d="M205 258 L120 258"/><path d="M315 258 L400 258"/></g>
+          <g font-size="11.5" text-anchor="middle">
+            <rect x="10" y="232" width="110" height="52" rx="6" fill="#fff" stroke="#8a94a3"/><text x="65" y="255" font-weight="700" fill="#1c2530">dim_seller</text><text x="65" y="271" fill="#5d6978" font-size="10.5">3,095 rows</text>
+            <rect x="400" y="232" width="110" height="52" rx="6" fill="#fff" stroke="#8a94a3"/><text x="455" y="255" font-weight="700" fill="#1c2530">dim_product</text><text x="455" y="271" fill="#5d6978" font-size="10.5">32,951 rows</text>
+            <rect x="10" y="30" width="110" height="52" rx="6" fill="#fff" stroke="#8a94a3"/><text x="65" y="53" font-weight="700" fill="#1c2530">dim_geography</text><text x="65" y="69" fill="#5d6978" font-size="10.5">19,177 rows</text>
+          </g>
+          <g stroke="#c9d0da" stroke-width="1.4" fill="none"><path d="M65 124 L65 82"/></g>
+        </svg>
+        <p class="note" style="margin-top:6px">Orders link to customers and dates; items link to sellers and products; payments link to orders. Items are summed to order level before joining, to avoid double counting.</p>
+      </div>
+    </div>
+    <div class="nextrow"><button class="btn ghost" data-go="evidence">← Back to evidence</button><button class="btn" data-go="plan">Action plan →</button></div>
+  </section>
+</main>
+
+
+<!-- ================= PAGE 3 ================= -->
+<main class="page" id="p3" role="tabpanel" aria-labelledby="tab-plan">
+  <section class="sec">
+    <div class="sec-h"><span class="sec-n">09</span><h2>Action plan</h2></div>
+    <p class="lede">If the first fix is not enough, this is the full plan: four goals, three steps each. Numbers show the starting point from the data. Click a goal to focus it.</p>
+    <div class="tree">
+      <div class="root"><b>Grow a healthier marketplace</b><span>4 goals · 12 steps</span></div>
+      <div class="stem"></div>
+      <div class="branches">
+        <div class="col a1"><button class="bx" aria-pressed="false"><h3>1 · Cut late orders</h3><div class="kp">KPI: late rate <b>6.77%</b></div></button>
+          <div class="leaves">
+            <div class="leaf"><i>1</i><b>Coach the worst sellers</b><span>46 sellers flagged · <em>436</em> late orders avoidable</span></div>
+            <div class="leaf"><i>2</i><b>Set a late target per state</b><span>At 6.77% target: <em>1,397</em> orders, R$ 210.9K</span></div>
+            <div class="leaf"><i>3</i><b>Warn customers early</b><span><em>2,862</em> orders arrive 8+ days late</span></div>
+          </div></div>
+        <div class="col a2"><button class="bx" aria-pressed="false"><h3>2 · Improve profitability</h3><div class="kp">KPI: avg order value <b>R$ 137.75</b></div></button>
+          <div class="leaves">
+            <div class="leaf"><i>1</i><b>Capture cost data first</b><span>Profit is <em>not computable</em> today</span></div>
+            <div class="leaf"><i>2</i><b>Review freight rules</b><span>Highest: christmas supplies <em>36.7%</em> of price</span></div>
+            <div class="leaf"><i>3</i><b>Raise basket value</b><span>Avg order value <em>R$ 137.75</em> today</span></div>
+          </div></div>
+        <div class="col a3"><button class="bx" aria-pressed="false"><h3>3 · Win more customers</h3><div class="kp">KPI: repeat customers <b>3.04%</b></div></button>
+          <div class="leaves">
+            <div class="leaf"><i>1</i><b>Test a win-back offer</b><span><em>21,039</em> lapsed high-value customers</span></div>
+            <div class="leaf"><i>2</i><b>Grow beyond São Paulo</b><span>SP = <em>38.3%</em> of GMV · top 3 states 63.4%</span></div>
+            <div class="leaf"><i>3</i><b>Protect reviews to keep buyers</b><span>On time <em>4.29</em> vs 15+ days late <em>1.72</em> stars</span></div>
+          </div></div>
+        <div class="col a4"><button class="bx" aria-pressed="false"><h3>4 · Faster delivery</h3><div class="kp">KPI: delivery time <b>12.5 days</b></div></button>
+          <div class="leaves">
+            <div class="leaf"><i>1</i><b>Pilot tighter estimates</b><span>Promised <em>24.4</em> vs actual <em>12.5</em> days</span></div>
+            <div class="leaf"><i>2</i><b>Review carriers in slow states</b><span>AL <em>21.4%</em> · MA <em>17.4%</em> · SE <em>15.2%</em> late</span></div>
+            <div class="leaf"><i>3</i><b>Plan for peak months</b><span>2018-03 <em>19.0%</em> · 2018-02 <em>14.1%</em> late</span></div>
+          </div></div>
+      </div>
+    </div>
+    <p class="note" style="margin-top:18px">All starting numbers are observed or derived from the data. Scenario figures are what-ifs, not forecasts. Profitability needs cost data that this dataset does not have.</p>
+    <div class="nextrow"><button class="btn ghost" data-go="solution">← Back to solution</button><span></span></div>
+  </section>
+</main>
+
+<footer>
+  <b>Labels.</b> Observed = straight from the data. Derived = calculated from observed. Exposure = order value tied to a problem. Scenario = a what-if with a stated assumption, not a forecast.
+  <b>Not computable from this data:</b> profit, logistics cost (freight is what the customer was charged), refunds, causes of delay. Currency: Brazilian real (R$).
+</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const D = {"rows":[["2016-09","RR",1,1,72.89,0,0,0,0.0,1,1],["2016-09","RS",1,1,59.5,1,0,0,0.0,1,1],["2016-09","SP",2,1,134.97,1,1,1,134.97,2,2],["2016-10","AL",2,2,82.49,0,1,0,0.0,2,5],["2016-10","BA",4,4,894.05,0,3,0,0.0,4,14],["2016-10","CE",8,7,1689.38,1,6,0,0.0,7,30],["2016-10","DF",6,6,1043.77,0,6,0,0.0,6,19],["2016-10","ES",4,4,917.79,0,3,0,0.0,4,13],["2016-10","GO",9,8,984.39,1,7,0,0.0,9,37],["2016-10","MA",4,4,704.26,0,4,0,0.0,3,14],["2016-10","MG",40,40,4811.21,0,35,0,0.0,39,133],["2016-10","MT",3,2,327.79,1,1,0,0.0,3,7],["2016-10","PA",4,4,1087.6,0,4,0,0.0,4,17],["2016-10","PB",1,1,49.9,0,1,0,0.0,1,5],["2016-10","PE",7,7,1369.1,0,6,0,0.0,7,31],["2016-10","PI",1,1,210.0,0,1,0,0.0,1,4],["2016-10","PR",19,19,2004.61,0,19,0,0.0,19,74],["2016-10","RJ",56,49,11246.45,12,40,0,0.0,54,169],["2016-10","RN",4,4,728.69,0,4,0,0.0,4,20],["2016-10","RR",1,1,39.7,0,1,0,0.0,1,4],["2016-10","RS",24,23,4082.12,2,17,0,0.0,24,84],["2016-10","SC",11,10,2373.06,1,9,0,0.0,11,37],["2016-10","SE",3,3,285.45,0,3,0,0.0,3,14],["2016-10","SP",113,109,14575.85,6,94,2,170.9,113,405],["2016-12","PR",1,1,10.9,0,1,0,0.0,1,5],["2017-01","AC",2,2,589.6,0,2,0,0.0,2,4],["2017-01","AL",2,2,393.97,0,2,0,0.0,2,6],["2017-01","BA",25,25,3956.02,0,24,1,169.9,25,101],["2017-01","CE",9,9,1049.49,0,8,1,33.9,9,34],["2017-01","DF",13,13,1826.63,0,13,2,227.9,13,45],["2017-01","ES",12,11,2255.96,0,9,1,14.9,12,39],["2017-01","GO",18,18,4227.49,0,18,0,0.0,18,79],["2017-01","MA",9,7,618.09,0,6,1,63.9,9,35],["2017-01","MG",108,106,16241.69,0,102,0,0.0,107,453],["2017-01","MS",1,1,149.0,0,1,0,0.0,1,5],["2017-01","MT",11,11,1976.64,0,9,0,0.0,11,35],["2017-01","PA",12,12,2226.27,0,10,0,0.0,12,51],["2017-01","PB",2,2,409.8,0,2,0,0.0,2,9],["2017-01","PE",9,9,1884.48,0,9,1,214.9,8,34],["2017-01","PI",7,7,1250.85,0,7,0,0.0,7,33],["2017-01","PR",65,65,5486.53,1,62,2,74.49,65,279],["2017-01","RJ",97,96,12683.2,0,91,3,1496.8,94,360],["2017-01","RN",5,5,1124.87,0,5,0,0.0,5,24],["2017-01","RO",3,3,682.19,0,3,0,0.0,3,9],["2017-01","RS",54,53,12189.98,0,52,1,129.99,53,223],["2017-01","SC",31,31,6661.53,0,26,1,49.8,31,116],["2017-01","SE",4,4,263.8,0,4,0,0.0,4,19],["2017-01","SP",299,295,41534.9,2,283,8,639.47,295,1207],["2017-01","TO",2,2,629.89,0,2,0,0.0,2,9],["2017-02","AC",3,3,450.4,0,3,0,0.0,3,15],["2017-02","AL",12,12,2616.03,0,12,1,949.0,12,52],["2017-02","AM",8,8,902.89,0,8,0,0.0,8,39],["2017-02","AP",2,2,549.85,0,2,0,0.0,2,9],["2017-02","BA",59,59,7087.68,0,58,5,425.29,59,229],["2017-02","CE",13,13,2095.06,0,13,1,43.9,13,57],["2017-02","DF",24,24,10306.8,1,21,0,0.0,23,95],["2017-02","ES",34,34,4630.29,2,31,2,329.8,32,125],["2017-02","GO",27,27,2331.85,2,24,1,34.9,27,104],["2017-02","MA",11,11,895.28,0,11,0,0.0,11,51],["2017-02","MG",259,251,29695.38,1,241,2,180.8,259,1024],["2017-02","MS",11,11,7519.79,0,11,0,0.0,11,50],["2017-02","MT",17,17,2988.4,0,17,0,0.0,17,65],["2017-02","PA",25,25,9901.49,0,24,0,0.0,25,108],["2017-02","PB",12,12,2169.73,0,11,1,329.9,11,45],["2017-02","PE",21,20,2781.91,0,20,1,15.32,21,86],["2017-02","PI",12,12,3133.79,1,10,0,0.0,12,44],["2017-02","PR",118,112,18623.53,2,110,3,404.88,117,454],["2017-02","RJ",254,246,32466.05,4,230,8,833.76,251,992],["2017-02","RN",8,8,398.9,0,8,0,0.0,8,35],["2017-02","RO",11,10,1622.16,0,9,0,0.0,11,41],["2017-02","RR",2,2,50.8,0,2,0,0.0,2,8],["2017-02","RS",105,104,15832.61,1,100,3,216.29,105,439],["2017-02","SC",59,58,6937.85,0,57,3,94.79,57,220],["2017-02","SE",12,12,1861.82,0,12,0,0.0,12,49],["2017-02","SP",654,633,78687.08,3,601,18,2405.05,652,2635],["2017-02","TO",7,7,765.6,0,7,0,0.0,7,30],["2017-03","AC",2,2,455.99,0,2,0,0.0,2,9],["2017-03","AL",10,10,1174.79,0,10,2,122.9,10,41],["2017-03","AM",5,5,631.39,0,5,0,0.0,5,25],["2017-03","AP",3,3,303.79,0,3,2,270.8,3,14],["2017-03","BA",91,91,15942.12,2,87,7,1182.56,89,338],["2017-03","CE",28,26,5969.98,0,26,8,2025.29,28,81],["2017-03","DF",57,56,6970.46,1,54,0,0.0,57,238],["2017-03","ES",48,48,4985.41,0,47,0,0.0,48,208],["2017-03","GO",53,50,8704.26,1,47,0,0.0,53,207],["2017-03","MA",24,23,1975.79,1,22,4,494.89,24,87],["2017-03","MG",358,352,42193.09,4,343,8,1573.1,355,1504],["2017-03","MS",20,19,6452.55,0,19,0,0.0,20,85],["2017-03","MT",16,16,2157.09,0,16,4,612.75,16,54],["2017-03","PA",36,35,7647.77,1,35,3,398.89,36,127],["2017-03","PB",16,16,4387.99,0,16,1,75.9,16,70],["2017-03","PE",45,44,7192.14,3,36,1,45.49,45,173],["2017-03","PI",13,13,2106.5,0,13,3,674.23,13,54],["2017-03","PR",127,125,15733.3,0,121,5,324.78,127,533],["2017-03","RJ",395,391,55699.83,7,370,16,2277.77,391,1561],["2017-03","RN",13,13,1741.72,0,13,3,327.9,13,54],["2017-03","RO",16,16,1864.86,0,16,2,158.99,16,61],["2017-03","RR",2,2,270.99,0,2,1,236.0,2,8],["2017-03","RS",151,148,20129.51,2,144,2,184.6,151,621],["2017-03","SC",110,108,18338.81,2,104,19,2107.09,109,422],["2017-03","SE",25,23,2498.6,0,22,3,510.8,25,86],["2017-03","SP",1010,998,138087.91,9,966,22,2466.11,999,4149],["2017-03","TO",8,8,727.66,0,7,0,0.0,8,31],["2017-04","AC",5,5,1162.38,0,5,0,0.0,5,16],["2017-04","AL",23,23,4718.02,0,21,8,2739.45,23,67],["2017-04","AM",13,13,836.38,0,13,0,0.0,13,59],["2017-04","BA",93,92,18681.82,2,84,12,1164.05,90,344],["2017-04","CE",43,43,5759.73,0,42,5,1233.74,43,171],["2017-04","DF",35,35,7527.58,0,34,0,0.0,35,130],["2017-04","ES",46,46,5475.2,0,45,2,124.89,46,179],["2017-04","GO",41,41,5495.73,0,38,3,476.9,41,153],["2017-04","MA",27,26,3243.42,0,25,1,45.0,26,111],["2017-04","MG",275,275,41257.46,2,266,7,578.23,274,1146],["2017-04","MS",15,15,1904.06,0,15,1,29.9,15,67],["2017-04","MT",27,27,3724.5,0,25,2,426.9,27,103],["2017-04","PA",36,36,4776.15,0,36,0,0.0,36,151],["2017-04","PB",20,20,2957.37,0,20,3,144.9,19,65],["2017-04","PE",40,40,4259.32,1,36,3,202.97,40,165],["2017-04","PI",13,13,2496.93,0,11,0,0.0,12,50],["2017-04","PR",114,114,15958.09,0,112,3,403.7,114,478],["2017-04","RJ",338,334,57889.84,2,325,21,6469.78,335,1360],["2017-04","RN",10,10,1243.87,0,10,0,0.0,10,47],["2017-04","RO",9,9,1077.58,1,7,1,355.9,9,33],["2017-04","RR",2,2,48.95,0,2,0,0.0,2,7],["2017-04","RS",139,139,19248.24,2,132,3,234.7,139,562],["2017-04","SC",105,105,11762.1,1,100,9,980.38,105,427],["2017-04","SE",13,13,2595.17,0,13,4,1764.7,12,46],["2017-04","SP",908,901,132634.5,7,873,61,10080.98,902,3657],["2017-04","TO",14,14,3192.84,0,13,2,715.0,14,59],["2017-05","AC",8,8,2094.39,0,8,0,0.0,8,33],["2017-05","AL",27,27,4773.24,0,26,2,1289.8,26,100],["2017-05","AM",10,9,1072.77,0,8,1,149.9,10,34],["2017-05","AP",5,5,1320.38,0,4,0,0.0,5,19],["2017-05","BA",127,125,16668.42,1,119,4,327.47,126,482],["2017-05","CE",62,62,10466.27,0,62,1,107.8,62,274],["2017-05","DF",64,64,7953.28,1,60,0,0.0,64,270],["2017-05","ES",94,93,13184.73,2,90,3,154.8,91,391],["2017-05","GO",87,86,16615.97,0,83,3,753.8,87,354],["2017-05","MA",33,33,3440.08,1,31,0,0.0,33,136],["2017-05","MG",428,424,50158.05,4,412,7,901.14,426,1727],["2017-05","MS",29,27,3387.34,0,26,0,0.0,29,125],["2017-05","MT",37,37,6731.11,0,37,1,129.9,37,161],["2017-05","PA",35,35,5404.14,0,35,1,34.9,35,151],["2017-05","PB",18,18,2899.21,0,17,1,370.0,18,71],["2017-05","PE",68,67,10419.7,0,63,1,59.9,68,277],["2017-05","PI",25,25,5972.8,0,23,0,0.0,25,107],["2017-05","PR",213,213,31769.79,2,206,2,176.79,211,913],["2017-05","RJ",488,485,74628.81,0,466,13,1212.29,482,1968],["2017-05","RN",17,17,4683.56,0,17,0,0.0,17,71],["2017-05","RO",9,8,551.46,0,8,0,0.0,8,30],["2017-05","RR",2,2,233.11,0,2,0,0.0,2,8],["2017-05","RS",208,206,28407.76,1,205,1,351.82,208,890],["2017-05","SC",152,150,23516.67,2,146,7,850.49,148,604],["2017-05","SE",11,11,681.09,0,11,0,0.0,11,51],["2017-05","SP",1425,1405,176912.68,15,1363,58,7894.18,1412,5863],["2017-05","TO",18,18,2124.33,0,17,0,0.0,17,68],["2017-06","AC",4,4,385.78,0,4,0,0.0,4,19],["2017-06","AL",10,10,951.65,0,10,3,232.88,10,34],["2017-06","AM",1,1,169.99,0,1,0,0.0,1,2],["2017-06","AP",2,2,252.7,0,2,0,0.0,2,9],["2017-06","BA",106,105,20988.57,0,103,8,4705.37,105,383],["2017-06","CE",47,45,10060.19,0,44,0,0.0,46,187],["2017-06","DF",70,70,8325.86,0,69,1,102.9,70,275],["2017-06","ES",80,79,10345.83,0,79,5,520.5,79,336],["2017-06","GO",79,79,9395.26,0,73,3,678.9,79,323],["2017-06","MA",17,17,1779.3,0,15,0,0.0,17,62],["2017-06","MG",363,360,46656.03,2,356,5,438.68,360,1532],["2017-06","MS",27,27,3807.42,0,27,0,0.0,27,114],["2017-06","MT",25,25,4326.53,0,24,1,52.9,25,104],["2017-06","PA",38,38,5730.27,0,36,2,1512.5,38,159],["2017-06","PB",23,23,6182.92,0,22,2,718.99,23,93],["2017-06","PE",46,45,5804.58,0,41,2,159.8,46,184],["2017-06","PI",14,14,2147.47,0,14,0,0.0,14,63],["2017-06","PR",170,170,21538.18,0,167,2,65.9,170,728],["2017-06","RJ",412,410,54452.31,2,399,13,2688.44,405,1665],["2017-06","RN",13,12,1241.36,0,12,1,248.0,12,47],["2017-06","RO",10,10,1800.92,0,10,0,0.0,10,48],["2017-06","RR",3,3,93.4,0,3,0,0.0,3,14],["2017-06","RS",221,220,23969.51,1,215,1,99.99,221,984],["2017-06","SC",116,115,13323.33,0,109,4,503.39,115,465],["2017-06","SE",9,9,1456.51,0,8,0,0.0,9,30],["2017-06","SP",1331,1316,173887.55,11,1284,42,13713.48,1319,5447],["2017-06","TO",8,8,3965.18,0,8,0,0.0,8,38],["2017-07","AC",5,5,618.69,0,5,0,0.0,5,22],["2017-07","AL",17,17,2336.09,0,15,7,894.58,16,53],["2017-07","AM",5,5,705.6,0,5,0,0.0,5,19],["2017-07","AP",1,1,259.9,0,1,0,0.0,1,4],["2017-07","BA",155,151,19289.45,1,144,7,777.73,153,618],["2017-07","CE",53,53,7759.52,0,53,0,0.0,53,229],["2017-07","DF",77,75,10828.02,0,75,0,0.0,76,331],["2017-07","ES",83,82,7219.1,1,81,3,160.7,81,321],["2017-07","GO",77,77,8923.19,0,77,3,339.79,77,342],["2017-07","MA",39,39,6481.34,0,37,0,0.0,39,155],["2017-07","MG",453,445,54766.97,2,435,4,875.5,446,1841],["2017-07","MS",25,25,3722.94,0,24,0,0.0,25,107],["2017-07","MT",38,38,10288.68,0,37,0,0.0,37,162],["2017-07","PA",39,39,5459.01,0,36,3,310.99,39,151],["2017-07","PB",27,27,4635.04,1,26,5,1604.32,27,111],["2017-07","PE",73,73,9880.42,0,70,13,1585.77,73,266],["2017-07","PI",20,20,2202.01,0,20,1,119.99,19,77],["2017-07","PR",203,197,24569.0,1,195,1,17.9,202,895],["2017-07","RJ",571,562,78618.9,5,547,17,4635.05,561,2314],["2017-07","RN",27,27,3193.99,0,27,3,856.3,27,107],["2017-07","RO",11,10,1083.72,0,10,0,0.0,11,45],["2017-07","RR",1,1,179.9,0,1,0,0.0,1,5],["2017-07","RS",249,246,29346.96,1,242,6,807.77,248,1048],["2017-07","SC",158,158,19478.9,2,152,7,1131.78,158,679],["2017-07","SE",14,13,1372.09,0,13,0,0.0,14,52],["2017-07","SP",1604,1582,184714.55,14,1543,28,4573.29,1595,6706],["2017-07","TO",1,1,97.5,0,1,0,0.0,1,4],["2017-08","AC",4,4,637.93,0,4,0,0.0,4,15],["2017-08","AL",18,18,8972.07,0,17,3,959.8,18,68],["2017-08","AM",5,5,1276.6,0,5,0,0.0,5,23],["2017-08","AP",3,3,289.79,0,3,0,0.0,3,13],["2017-08","BA",158,158,28921.27,2,152,5,851.88,156,644],["2017-08","CE",73,73,10642.66,0,73,1,309.99,73,332],["2017-08","DF",87,86,9863.81,0,83,1,19.9,87,369],["2017-08","ES",95,95,13158.31,0,94,4,468.78,95,397],["2017-08","GO",93,92,14402.79,2,89,2,518.99,92,373],["2017-08","MA",40,39,6121.84,1,38,2,90.8,40,148],["2017-08","MG",469,466,59981.3,3,459,11,1703.93,464,1988],["2017-08","MS",24,24,3841.62,0,24,0,0.0,23,95],["2017-08","MT",38,38,6709.45,0,38,0,0.0,36,144],["2017-08","PA",60,58,14765.2,1,57,0,0.0,60,242],["2017-08","PB",16,16,2324.77,0,16,1,98.0,16,72],["2017-08","PE",85,85,13074.25,0,83,12,2856.28,85,325],["2017-08","PI",22,22,4626.4,0,20,0,0.0,22,83],["2017-08","PR",223,222,28561.45,1,220,0,0.0,222,974],["2017-08","RJ",562,556,78662.6,2,537,16,2391.72,555,2325],["2017-08","RN",20,20,2545.41,0,20,2,353.9,20,91],["2017-08","RO",14,14,2236.88,0,14,0,0.0,14,61],["2017-08","RS",299,299,34295.24,0,296,22,1834.76,298,1258],["2017-08","SC",159,158,22351.81,1,152,4,395.66,159,654],["2017-08","SE",20,20,4821.69,0,19,2,144.8,20,82],["2017-08","SP",1729,1707,198753.97,14,1665,34,3640.74,1716,7369],["2017-08","TO",15,15,2132.57,0,15,0,0.0,15,73],["2017-09","AC",5,5,1786.89,0,5,1,1200.0,5,20],["2017-09","AL",20,20,4365.29,0,19,8,918.99,20,69],["2017-09","AM",9,9,1163.28,0,9,0,0.0,8,33],["2017-09","AP",2,2,364.6,0,2,0,0.0,2,10],["2017-09","BA",170,170,23947.3,0,167,28,3705.61,168,670],["2017-09","CE",77,77,16891.82,0,74,2,356.5,77,313],["2017-09","DF",97,96,13319.89,0,94,7,703.6,97,394],["2017-09","ES",93,93,11235.95,0,93,4,221.14,92,386],["2017-09","GO",88,88,13974.54,1,84,2,233.36,88,363],["2017-09","MA",42,42,9519.25,0,41,3,540.9,42,176],["2017-09","MG",507,501,72840.01,2,493,5,569.7,505,2169],["2017-09","MS",33,32,4902.71,0,32,0,0.0,33,130],["2017-09","MT",35,35,6940.91,0,34,2,253.8,35,139],["2017-09","PA",41,41,6218.39,0,41,5,1302.6,41,171],["2017-09","PB",29,28,5499.28,0,25,7,1156.0,28,109],["2017-09","PE",76,76,15077.51,0,74,6,385.39,75,302],["2017-09","PI",23,23,3146.36,0,22,1,409.99,22,87],["2017-09","PR",183,179,22575.58,0,176,1,56.97,181,750],["2017-09","RJ",609,606,95045.48,2,591,30,5217.93,602,2523],["2017-09","RN",24,24,3445.94,0,23,3,181.99,24,87],["2017-09","RO",16,16,4197.99,0,16,0,0.0,16,67],["2017-09","RR",1,1,39.99,0,1,0,0.0,1,4],["2017-09","RS",278,277,37202.05,0,273,5,446.53,278,1192],["2017-09","SC",156,155,25815.93,1,153,11,1696.35,156,652],["2017-09","SE",16,16,2815.29,0,16,2,321.8,16,63],["2017-09","SP",1638,1615,218376.33,14,1576,49,6831.27,1622,6853],["2017-09","TO",17,16,3693.13,0,16,0,0.0,17,72],["2017-10","AC",6,6,735.2,0,5,0,0.0,6,20],["2017-10","AL",28,28,5344.36,0,28,2,529.98,28,116],["2017-10","AM",3,3,70.88,0,3,0,0.0,3,15],["2017-10","AP",3,3,1591.85,0,3,0,0.0,3,13],["2017-10","BA",166,164,24734.2,0,158,16,2285.95,165,630],["2017-10","CE",66,65,12399.11,1,63,3,329.99,65,247],["2017-10","DF",98,96,13093.39,0,92,3,293.8,98,381],["2017-10","ES",100,100,10380.69,0,100,5,1083.49,100,427],["2017-10","GO",108,107,17490.05,1,106,2,74.8,107,462],["2017-10","MA",48,48,10335.8,0,48,12,2200.37,48,178],["2017-10","MG",560,553,82012.09,4,542,5,1342.05,557,2344],["2017-10","MS",34,33,6267.84,0,33,2,208.9,34,150],["2017-10","MT",52,50,10749.01,0,50,1,309.9,52,225],["2017-10","PA",54,53,6751.58,0,52,3,269.79,54,216],["2017-10","PB",30,29,10284.31,0,28,0,0.0,29,121],["2017-10","PE",80,80,17426.89,0,77,5,2028.87,78,333],["2017-10","PI",23,23,4047.04,0,23,0,0.0,23,100],["2017-10","PR",206,203,33400.66,2,198,6,515.59,204,833],["2017-10","RJ",668,662,97252.86,3,654,45,4948.25,658,2723],["2017-10","RN",23,23,4202.47,0,23,1,95.0,23,95],["2017-10","RO",14,14,1657.95,0,13,0,0.0,14,59],["2017-10","RR",3,3,388.98,0,3,1,199.0,3,11],["2017-10","RS",252,248,37571.11,1,244,5,322.95,250,1033],["2017-10","SC",178,174,21022.55,1,174,8,1841.88,177,736],["2017-10","SE",22,22,4294.21,0,22,6,385.7,22,73],["2017-10","SP",1793,1765,227905.5,13,1723,56,6507.41,1779,7347],["2017-10","TO",13,13,2808.85,0,13,0,0.0,13,51],["2017-11","AC",5,5,649.92,0,5,1,250.0,5,18],["2017-11","AL",26,26,5936.26,0,26,5,1923.22,26,105],["2017-11","AM",10,10,2635.25,0,10,0,0.0,10,47],["2017-11","AP",4,4,511.88,0,4,0,0.0,4,18],["2017-11","BA",250,245,29137.89,0,243,36,3581.1,248,951],["2017-11","CE",108,108,18655.44,0,103,27,3856.5,107,363],["2017-11","DF",168,162,27759.84,2,157,18,2272.01,168,634],["2017-11","ES",170,170,24302.25,0,168,34,3738.36,167,629],["2017-11","GO",157,156,21079.19,0,153,20,2148.84,153,611],["2017-11","MA",56,55,10002.49,0,53,28,5206.32,55,169],["2017-11","MG",943,932,134288.65,3,922,66,7635.73,935,3844],["2017-11","MS",46,46,6249.78,0,44,4,366.08,46,188],["2017-11","MT",74,74,11431.7,0,73,9,765.08,74,293],["2017-11","PA",70,70,11704.43,0,69,10,1933.36,69,241],["2017-11","PB",30,29,4567.39,0,27,5,525.79,29,98],["2017-11","PE",126,126,19658.24,0,125,15,4864.42,125,471],["2017-11","PI",31,31,2707.81,0,31,15,1421.55,31,102],["2017-11","PR",378,371,46853.49,0,365,32,2655.66,375,1519],["2017-11","RJ",1048,1040,150539.39,6,1012,263,37038.22,1040,3744],["2017-11","RN",44,43,8469.3,0,41,8,1494.68,44,153],["2017-11","RO",17,17,5852.16,0,17,0,0.0,17,67],["2017-11","RR",2,2,98.64,0,2,1,84.99,2,6],["2017-11","RS",422,417,58699.88,0,409,52,7204.63,419,1588],["2017-11","SC",303,298,40312.9,0,288,43,6317.68,300,1141],["2017-11","SE",27,26,5579.25,1,26,7,1877.72,27,91],["2017-11","SP",3012,2971,360251.89,25,2898,202,28671.16,2987,12092],["2017-11","TO",17,17,2336.06,0,17,3,384.99,17,69],["2017-12","AC",5,5,1100.78,0,5,0,0.0,5,24],["2017-12","AL",14,12,2223.87,1,12,0,0.0,14,59],["2017-12","AM",6,6,1029.46,0,6,0,0.0,6,28],["2017-12","AP",4,4,601.9,0,4,0,0.0,4,16],["2017-12","BA",192,192,28372.59,0,188,24,3573.94,189,743],["2017-12","CE",81,81,11116.34,0,79,6,999.19,81,325],["2017-12","DF",131,131,16965.57,0,129,6,1176.58,129,531],["2017-12","ES",113,111,12606.65,0,108,7,648.99,111,451],["2017-12","GO",127,127,15861.82,0,125,9,1198.23,126,500],["2017-12","MA",41,41,5820.14,0,40,5,963.89,41,134],["2017-12","MG",691,681,93138.31,1,669,23,7642.41,688,2781],["2017-12","MS",36,36,5408.25,0,34,2,718.9,36,149],["2017-12","MT",50,50,9626.2,0,49,5,879.77,49,190],["2017-12","PA",58,58,10420.23,0,58,4,450.3,57,221],["2017-12","PB",37,37,5585.56,0,37,4,487.89,36,134],["2017-12","PE",103,103,16128.61,0,101,8,805.55,101,400],["2017-12","PI",23,23,2646.92,0,23,3,398.99,23,102],["2017-12","PR",270,264,30122.83,0,260,13,3080.55,269,1076],["2017-12","RJ",783,779,118260.54,4,746,179,31141.99,765,2635],["2017-12","RN",30,30,3168.45,0,30,2,134.98,30,135],["2017-12","RO",11,11,1949.58,0,11,0,0.0,11,41],["2017-12","RS",283,280,42179.75,0,278,28,6333.19,279,1104],["2017-12","SC",193,192,24234.89,0,192,8,1204.4,192,791],["2017-12","SE",20,20,3147.78,0,20,3,484.89,20,86],["2017-12","SP",2357,2336,280740.14,5,2295,72,15175.29,2336,9832],["2017-12","TO",14,14,1457.01,0,14,0,0.0,14,60],["2018-01","AC",6,6,882.94,0,6,0,0.0,6,25],["2018-01","AL",37,37,5134.08,0,36,12,1775.35,37,125],["2018-01","AM",12,12,2925.65,0,12,0,0.0,12,42],["2018-01","AP",11,11,2393.67,0,11,0,0.0,11,42],["2018-01","BA",239,235,37066.01,3,228,15,3510.51,233,875],["2018-01","CE",90,90,13828.83,1,77,9,1277.17,86,314],["2018-01","DF",138,138,17736.97,0,135,4,419.79,137,550],["2018-01","ES",147,146,20444.91,1,145,14,3322.18,146,621],["2018-01","GO",146,146,16879.19,1,144,7,754.58,145,580],["2018-01","MA",57,57,8782.51,1,55,4,994.39,56,224],["2018-01","MG",863,860,115102.76,5,846,26,2809.31,858,3548],["2018-01","MS",70,70,10100.76,0,70,3,853.0,70,302],["2018-01","MT",85,85,12274.7,1,83,3,867.13,84,340],["2018-01","PA",70,70,14114.56,1,69,6,1559.46,69,257],["2018-01","PB",31,31,6800.29,0,31,4,1657.39,31,137],["2018-01","PE",104,104,14993.43,0,102,8,1233.45,103,418],["2018-01","PI",48,47,6724.17,0,47,5,1995.5,48,190],["2018-01","PR",378,375,44872.3,1,371,6,1543.43,375,1560],["2018-01","RJ",893,887,122212.69,9,850,111,18305.95,878,3297],["2018-01","RN",46,45,5807.94,0,42,1,69.9,45,193],["2018-01","RO",20,20,2286.76,0,20,1,53.9,20,82],["2018-01","RR",2,2,218.99,1,1,0,0.0,2,5],["2018-01","RS",373,373,48482.98,0,367,30,3834.34,372,1497],["2018-01","SC",314,313,38851.53,1,311,31,3647.18,308,1220],["2018-01","SE",20,20,3060.2,0,19,1,189.9,20,84],["2018-01","SP",3052,3023,375404.5,8,2975,102,18113.68,3032,12504],["2018-01","TO",17,17,2647.04,0,16,0,0.0,17,68],["2018-02","AC",3,3,201.83,0,3,0,0.0,3,14],["2018-02","AL",27,27,4593.07,0,27,10,2386.04,26,84],["2018-02","AM",8,8,2028.62,0,8,1,57.98,8,26],["2018-02","AP",2,2,1007.9,0,2,0,0.0,2,8],["2018-02","BA",214,214,32147.51,3,208,40,4746.87,214,767],["2018-02","CE",88,88,11115.52,1,84,33,4460.97,88,258],["2018-02","DF",172,171,21205.38,0,170,20,2508.32,171,654],["2018-02","ES",152,151,17045.72,2,149,18,2637.31,150,588],["2018-02","GO",149,149,17921.0,0,146,23,4133.77,146,550],["2018-02","MA",56,55,9877.81,0,55,18,4050.01,56,184],["2018-02","MG",804,800,107648.61,5,790,66,9370.56,796,3185],["2018-02","MS",64,64,8593.19,0,64,13,1991.02,64,244],["2018-02","MT",67,67,8172.69,0,67,8,726.18,67,268],["2018-02","PA",58,58,8943.61,0,57,7,1473.99,57,220],["2018-02","PB",35,35,4750.8,0,35,3,209.7,35,135],["2018-02","PE",125,125,17338.73,1,121,14,1847.34,121,486],["2018-02","PI",34,34,4439.72,1,32,7,641.86,34,119],["2018-02","PR",342,338,45674.35,2,335,30,5694.36,340,1375],["2018-02","RJ",922,916,117796.5,12,879,299,40293.92,910,2933],["2018-02","RN",23,23,3204.87,0,23,2,398.89,23,101],["2018-02","RO",14,13,1579.38,0,13,0,0.0,14,59],["2018-02","RR",5,5,199.17,0,3,1,69.9,5,11],["2018-02","RS",368,368,46782.39,3,363,48,5378.99,366,1445],["2018-02","SC",257,257,32255.05,2,254,61,7902.18,255,921],["2018-02","SE",15,15,4486.91,0,15,2,464.52,15,66],["2018-02","SP",2703,2687,312318.98,40,2632,193,24217.7,2685,10758],["2018-02","TO",21,21,2849.4,1,20,9,1371.68,21,66],["2018-03","AC",2,2,97.8,0,2,0,0.0,2,6],["2018-03","AL",30,30,6996.1,0,27,9,631.96,30,103],["2018-03","AM",9,9,1118.16,0,8,2,468.9,8,35],["2018-03","AP",5,5,535.39,0,5,0,0.0,5,18],["2018-03","BA",249,248,36810.18,0,235,74,13040.71,247,826],["2018-03","CE",98,98,18385.26,0,93,47,9521.97,97,288],["2018-03","DF",150,150,20955.42,0,147,27,2116.81,148,555],["2018-03","ES",134,134,17391.77,0,133,55,8608.64,131,430],["2018-03","GO",146,146,19347.8,0,141,28,2187.01,146,541],["2018-03","MA",53,53,8355.74,0,49,25,4677.09,52,166],["2018-03","MG",879,876,120025.33,3,856,175,25034.02,870,3171],["2018-03","MS",59,58,7398.98,1,57,23,2678.92,59,189],["2018-03","MT",55,55,8638.73,0,52,13,2087.08,54,197],["2018-03","PA",73,73,13208.78,0,67,34,5109.42,71,175],["2018-03","PB",39,39,6087.0,0,39,5,432.68,39,159],["2018-03","PE",108,108,22861.39,0,107,22,3885.71,107,410],["2018-03","PI",35,35,6642.28,1,34,10,1612.57,34,117],["2018-03","PR",377,376,51082.01,1,369,49,7346.93,376,1454],["2018-03","RJ",907,906,117848.5,0,864,298,35280.97,887,2823],["2018-03","RN",39,39,7383.63,0,38,7,1580.38,39,152],["2018-03","RO",13,13,2726.89,0,13,3,370.0,13,44],["2018-03","RR",6,6,2244.68,0,5,0,0.0,6,20],["2018-03","RS",418,416,57558.87,1,407,78,9524.4,417,1558],["2018-03","SC",252,251,36672.24,0,247,48,5763.62,249,950],["2018-03","SE",18,18,2557.92,0,17,11,1567.14,18,44],["2018-03","SP",3037,3024,385708.78,19,2971,280,42207.35,3023,12326],["2018-03","TO",20,20,4573.81,0,20,5,1403.44,20,69],["2018-04","AC",4,4,422.98,0,4,1,74.99,4,13],["2018-04","AL",28,28,6106.23,0,27,7,2024.74,28,98],["2018-04","AM",6,6,667.79,0,6,0,0.0,6,28],["2018-04","AP",5,5,822.7,0,5,0,0.0,4,17],["2018-04","BA",225,225,31937.34,0,216,40,6192.28,219,832],["2018-04","CE",100,100,17349.74,0,96,23,4105.49,100,372],["2018-04","DF",148,148,18812.79,1,146,3,244.68,146,612],["2018-04","ES",142,142,16542.57,0,140,22,1683.61,139,547],["2018-04","GO",136,134,19087.44,0,132,6,891.69,134,566],["2018-04","MA",46,46,7929.93,0,46,6,865.78,46,187],["2018-04","MG",786,786,111476.48,0,778,19,2816.85,783,3292],["2018-04","MS",43,43,5875.85,0,43,3,325.8,43,172],["2018-04","MT",65,65,11544.39,0,64,1,750.0,65,288],["2018-04","PA",71,71,11649.76,0,66,20,3517.42,65,211],["2018-04","PB",31,31,4413.14,0,28,6,627.79,31,108],["2018-04","PE",114,114,17662.61,0,110,15,2634.83,112,411],["2018-04","PI",37,37,10774.93,0,34,4,2137.0,37,149],["2018-04","PR",386,386,66638.06,1,381,5,590.91,385,1646],["2018-04","RJ",834,834,123281.4,0,807,39,4021.46,826,3333],["2018-04","RN",32,32,6001.74,0,32,10,1746.27,31,105],["2018-04","RO",11,11,3499.77,0,11,0,0.0,11,48],["2018-04","RR",2,2,712.65,0,2,1,699.0,2,6],["2018-04","RS",349,349,52500.24,0,345,12,1168.95,348,1478],["2018-04","SC",246,246,44612.56,0,245,5,569.76,244,1070],["2018-04","SE",14,14,3210.42,0,13,6,2131.43,14,38],["2018-04","SP",3059,3056,398822.42,13,3002,51,7971.39,3041,12940],["2018-04","TO",19,19,4291.82,0,19,1,559.8,19,81],["2018-05","AC",2,2,1364.89,0,2,0,0.0,2,8],["2018-05","AL",19,19,3657.09,0,19,2,167.1,19,87],["2018-05","AM",9,9,1811.8,0,9,0,0.0,9,44],["2018-05","AP",6,6,955.68,0,6,0,0.0,6,29],["2018-05","BA",241,240,35174.44,0,237,47,6972.8,238,903],["2018-05","CE",74,73,11945.51,0,72,8,1832.78,73,309],["2018-05","DF",144,144,25461.49,0,140,13,1861.49,143,599],["2018-05","ES",134,134,19004.83,0,132,21,2291.51,132,542],["2018-05","GO",139,138,24194.24,0,136,7,688.94,139,544],["2018-05","MA",32,32,7084.04,0,32,2,124.98,32,129],["2018-05","MG",762,759,103571.87,4,751,69,9495.91,757,3154],["2018-05","MS",45,45,9981.05,1,44,4,1255.94,45,198],["2018-05","MT",67,66,12261.85,0,66,2,298.87,67,290],["2018-05","PA",40,40,7455.64,0,40,5,655.49,39,158],["2018-05","PB",29,29,4860.44,0,29,1,74.9,29,131],["2018-05","PE",106,106,13774.93,0,102,12,1831.74,105,418],["2018-05","PI",31,31,6845.7,0,30,6,871.87,31,120],["2018-05","PR",311,311,46569.48,0,308,23,3985.69,310,1310],["2018-05","RJ",833,830,126972.13,1,816,56,7470.16,829,3363],["2018-05","RN",22,22,4233.02,0,22,1,14.9,22,89],["2018-05","RO",17,17,2255.24,0,17,0,0.0,17,71],["2018-05","RR",1,1,89.9,0,1,0,0.0,1,4],["2018-05","RS",351,351,50841.45,0,350,10,1093.44,350,1507],["2018-05","SC",227,227,35731.5,1,226,12,2036.45,226,973],["2018-05","SE",8,8,1083.18,0,8,2,234.99,8,27],["2018-05","SP",3207,3197,436596.3,17,3138,136,21967.95,3194,13615],["2018-05","TO",16,16,2739.99,0,16,4,1079.99,16,62],["2018-06","AC",3,3,427.9,0,3,0,0.0,3,14],["2018-06","AL",24,24,3730.6,0,24,0,0.0,24,110],["2018-06","AM",7,7,924.72,0,7,0,0.0,7,28],["2018-06","AP",2,2,167.48,0,2,0,0.0,2,9],["2018-06","BA",201,201,35099.48,0,198,11,1781.57,200,812],["2018-06","CE",74,74,16549.61,0,72,0,0.0,74,317],["2018-06","DF",150,150,19985.43,0,147,1,319.0,149,645],["2018-06","ES",124,124,17152.96,0,123,5,1109.7,124,505],["2018-06","GO",105,105,14358.06,0,105,1,349.65,105,447],["2018-06","MA",42,42,5979.48,0,41,5,1210.38,42,166],["2018-06","MG",717,717,106078.61,3,714,1,389.99,711,3081],["2018-06","MS",49,49,8887.25,0,49,1,247.9,48,210],["2018-06","MT",58,58,10335.29,0,58,1,299.9,57,238],["2018-06","PA",54,54,9358.21,0,54,0,0.0,54,239],["2018-06","PB",28,28,12993.83,0,28,1,159.0,28,114],["2018-06","PE",94,94,14790.73,0,91,2,394.0,93,416],["2018-06","PI",29,29,4845.7,0,29,9,957.91,29,107],["2018-06","PR",308,307,42281.76,1,306,0,0.0,306,1303],["2018-06","RJ",716,716,102798.57,1,707,9,1589.68,711,2992],["2018-06","RN",36,36,6563.45,0,35,0,0.0,36,154],["2018-06","RO",12,11,1921.57,1,11,0,0.0,12,44],["2018-06","RR",5,5,1331.99,0,5,0,0.0,5,19],["2018-06","RS",305,304,44093.83,0,304,4,859.48,304,1335],["2018-06","SC",205,205,32740.72,0,205,0,0.0,205,877],["2018-06","SE",28,28,3849.09,0,25,0,0.0,28,115],["2018-06","SP",2773,2769,343828.57,12,2735,20,3133.63,2766,11898],["2018-06","TO",18,18,4049.42,0,18,0,0.0,18,73],["2018-07","AC",4,4,1469.97,0,4,0,0.0,4,18],["2018-07","AL",23,23,3956.23,0,22,4,537.88,23,88],["2018-07","AM",18,18,2004.91,0,18,0,0.0,18,72],["2018-07","AP",6,6,1350.84,0,6,0,0.0,6,23],["2018-07","BA",250,250,42646.81,1,245,15,2864.15,247,1036],["2018-07","CE",87,87,14068.21,1,84,1,109.0,87,369],["2018-07","DF",166,166,22719.93,0,165,7,554.46,166,712],["2018-07","ES",123,123,30146.35,0,122,9,7788.38,121,517],["2018-07","GO",115,115,25253.8,1,112,5,749.87,115,472],["2018-07","MA",40,40,6455.43,0,39,7,1204.87,40,151],["2018-07","MG",658,656,97627.71,7,644,8,697.1,654,2781],["2018-07","MS",49,49,6810.83,0,49,2,207.9,49,214],["2018-07","MT",47,47,10599.64,0,47,0,0.0,47,209],["2018-07","PA",57,57,13195.94,0,57,3,327.61,57,244],["2018-07","PB",52,52,15657.68,0,51,2,142.89,52,213],["2018-07","PE",137,137,24482.03,0,136,8,1367.67,137,588],["2018-07","PI",32,32,6933.47,0,32,2,173.48,31,125],["2018-07","PR",320,319,47452.65,3,314,6,989.13,318,1385],["2018-07","RJ",717,715,99973.64,2,696,17,3169.24,708,3005],["2018-07","RN",29,29,8415.43,0,29,0,0.0,27,119],["2018-07","RO",16,16,4503.8,0,16,0,0.0,16,70],["2018-07","RR",5,5,1514.7,0,5,0,0.0,5,25],["2018-07","RS",316,314,43688.44,4,308,5,379.52,316,1345],["2018-07","SC",198,198,31203.58,0,195,4,471.39,198,864],["2018-07","SE",28,27,4442.34,0,26,2,197.98,28,113],["2018-07","SP",2777,2766,326319.19,22,2712,100,14571.01,2755,11773],["2018-07","TO",22,22,2613.67,0,22,1,27.99,22,100],["2018-08","AC",3,3,446.69,0,3,0,0.0,3,15],["2018-08","AL",16,16,2253.28,0,16,0,0.0,16,70],["2018-08","AM",4,4,380.7,0,4,0,0.0,4,15],["2018-08","AP",2,2,194.0,0,2,0,0.0,2,10],["2018-08","BA",165,164,21846.84,1,159,1,199.0,165,700],["2018-08","CE",57,55,9457.04,2,55,0,0.0,57,244],["2018-08","DF",145,144,19941.63,1,143,5,1040.89,145,609],["2018-08","ES",105,105,16610.04,1,103,0,0.0,105,447],["2018-08","GO",120,118,18063.89,3,117,3,2151.96,120,510],["2018-08","MA",30,30,4246.2,0,29,2,131.99,30,125],["2018-08","MG",708,704,95736.42,5,700,12,1782.48,706,3075],["2018-08","MS",35,35,5551.43,0,35,10,1305.29,35,137],["2018-08","MT",40,40,4648.23,0,39,0,0.0,40,179],["2018-08","PA",44,43,8928.78,1,43,0,0.0,44,194],["2018-08","PB",30,29,7751.63,1,28,2,407.9,30,129],["2018-08","PE",85,85,11927.03,0,83,4,326.9,85,360],["2018-08","PI",21,21,3013.23,0,20,0,0.0,21,82],["2018-08","PR",333,331,41305.21,4,327,10,1576.39,332,1442],["2018-08","RJ",745,742,95762.98,8,723,42,4932.08,741,3103],["2018-08","RN",20,20,5236.37,0,20,0,0.0,20,92],["2018-08","RO",9,8,2789.78,1,8,0,0.0,9,41],["2018-08","RS",300,296,43141.6,5,293,9,3561.69,296,1300],["2018-08","SC",206,203,32355.83,3,201,6,539.68,205,883],["2018-08","SE",23,23,4558.04,0,23,0,0.0,23,100],["2018-08","SP",3253,3218,396613.49,48,3164,285,34296.41,3238,13679],["2018-08","TO",13,13,1925.97,0,13,2,49.79,13,60],["2018-09","MG",4,0,0.0,4,0,0,0.0,4,7],["2018-09","RJ",3,0,0.0,3,0,0,0.0,3,3],["2018-09","SC",1,0,0.0,1,0,0,0.0,1,1],["2018-09","SP",8,1,145.0,7,0,0,0.0,7,16],["2018-10","PI",1,0,0.0,1,0,0,0.0,1,5],["2018-10","RJ",1,0,0.0,1,0,0,0.0,1,2],["2018-10","SP",2,0,0.0,2,0,0,0.0,2,2]],"d4":[{"label":"on time or early","avg":4.29,"n":89443,"low":9.27},{"label":"1-3 days late","avg":3.291,"n":1852,"low":32.13},{"label":"4-7 days late","avg":2.103,"n":1748,"low":67.68},{"label":"8-14 days late","avg":1.671,"n":1446,"low":80.15},{"label":"15+ days late","avg":1.724,"n":1335,"low":78.35}]};
+const VERIFIED = { gmv: 13591643.70, orders: 99441, late: 6534, measured: 96470 };
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const money = n => n >= 1e6 ? 'R$ ' + (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? 'R$ ' + (n / 1e3).toFixed(1) + 'K' : 'R$ ' + Math.round(n);
+const SOLID = m => m >= '2017-01' && m <= '2018-08';
+// row: [month, state, orders, ordersWithItems, gmv, cancelled, measured, late, lateValue, reviewed, scoreSum]
+const ROWS = D.rows.map(r => ({ m: r[0], s: r[1], o: r[2], w: r[3], g: r[4], c: r[5], d: r[6], l: r[7], v: r[8], rv: r[9], sc: r[10] }));
+const MONTHS = [...new Set(ROWS.map(r => r.m))].sort();
+const F = { month: null, state: null, solid: false };
+const C = { blue: '#4a729c', grey: '#c9d0da', late: '#c07a54', ink2: '#5d6978', grid: '#e8ebef', sel: '#2f557c' };
+
+function scope(r, o = {}) {
+  if (!o.noMonth) { if (F.month && r.m !== F.month) return false; if (F.solid && !SOLID(r.m)) return false; }
+  if (!o.noState && F.state && r.s !== F.state) return false; return true;
+}
+function totals(o) { const t = { o: 0, w: 0, g: 0, c: 0, d: 0, l: 0, v: 0, rv: 0, sc: 0 }; ROWS.forEach(r => { if (scope(r, o)) for (const k in t) t[k] += r[k]; }); return t; }
+function byState(o) { const by = {}; ROWS.forEach(r => { if (!scope(r, o)) return; const x = by[r.s] = by[r.s] || { d: 0, l: 0 }; x.d += r.d; x.l += r.l; }); return by; }
+
+/* ---------- charts ---------- */
+const charts = {};
+Chart.defaults.font.family = getComputedStyle(document.body).fontFamily; Chart.defaults.font.size = 11.5; Chart.defaults.color = C.ink2;
+Chart.defaults.animation.duration = 450;
+function mk(id, cfg) { if (charts[id]) charts[id].destroy(); cfg.options = Object.assign({ responsive: true, maintainAspectRatio: false }, cfg.options); charts[id] = new Chart($(id).getContext('2d'), cfg); }
+const ax = (x = {}) => Object.assign({ grid: { color: C.grid, drawTicks: false }, border: { display: false }, ticks: { color: C.ink2, padding: 6 } }, x);
+const tipo = f => ({ callbacks: { label: f }, displayColors: false, backgroundColor: '#1c2530', padding: 9, titleFont: { weight: '600' } });
+const hov = (e, els) => { e.native && e.native.target && (e.native.target.style.cursor = els.length ? 'pointer' : 'default'); };
+
+function kpi(l, v, s, tag, late) { return `<div class="card kpi"><span class="t">${tag}</span><div class="l">${l}</div><div class="v num${late ? ' late' : ''}">${v}</div><div class="s">${s}</div></div>`; }
+function renderKPIs() {
+  const t = totals(), all = totals({ noMonth: true, noState: true });
+  const base = 100 * all.l / all.d, rate = t.d ? 100 * t.l / t.d : 0;
+  $('kpis').innerHTML =
+    kpi('Sales (GMV)', money(t.g), 'item price, excl. freight', 'Observed') +
+    kpi('Orders', fmt(t.o), fmt(t.w) + ' with items', 'Observed') +
+    kpi('Avg order value', 'R$ ' + (t.w ? (t.g / t.w).toFixed(2) : '–'), 'GMV per order with items', 'Derived') +
+    kpi('Late rate', rate.toFixed(2) + '%', (F.month || F.state || F.solid) ? 'overall ' + base.toFixed(2) + '%' : fmt(t.l) + ' of ' + fmt(t.d) + ' delivered', 'Derived', true) +
+    kpi('Avg review score', t.rv ? (t.sc / t.rv).toFixed(2) : '–', 'out of 5 stars', 'Derived') +
+    kpi('Cancel rate', t.o ? (100 * t.c / t.o).toFixed(2) + '%' : '–', fmt(t.c) + ' cancelled orders', 'Derived');
+}
+function renderChips() {
+  const c = $('chips'); c.innerHTML = '<span class="lab">View:</span>';
+  const add = (txt, on, fn) => { const b = document.createElement('button'); b.className = 'chip' + (on ? ' on' : ''); b.textContent = txt; b.onclick = fn; c.appendChild(b); };
+  add('Solid window 2017-01 to 2018-08', F.solid, () => { F.solid = !F.solid; F.month = null; update(); });
+  if (F.month) add('Month ' + F.month + ' ✕', true, () => { F.month = null; update(); });
+  if (F.state) add('State ' + F.state + ' ✕', true, () => { F.state = null; update(); });
+  if (F.month || F.state || F.solid) add('Reset', false, () => { F.month = F.state = null; F.solid = false; update(); });
+}
+function drawSales() {
+  const g = MONTHS.map(m => ROWS.reduce((a, r) => a + (r.m === m && (!F.state || r.s === F.state) ? r.g : 0), 0));
+  mk('c1', { type: 'bar', data: { labels: MONTHS, datasets: [{ data: g, backgroundColor: MONTHS.map(m => F.month === m ? C.sel : (F.month || (F.solid && !SOLID(m))) ? C.grey : SOLID(m) ? C.blue : C.grey), borderRadius: 2, barPercentage: .75, categoryPercentage: .9 }] },
+    options: { onClick: (e, els) => { if (els.length) { const m = MONTHS[els[0].index]; F.month = F.month === m ? null : m; F.solid = false; update(); } }, onHover: hov,
+      plugins: { legend: { display: false }, tooltip: tipo(x => 'R$ ' + fmt(x.parsed.y)) },
+      scales: { x: ax({ grid: { display: false }, ticks: { color: C.ink2, maxTicksLimit: 9, maxRotation: 0 } }), y: ax({ beginAtZero: true, ticks: { color: C.ink2, callback: v => v >= 1e6 ? v / 1e6 + 'M' : v / 1e3 + 'K' } }) } } });
+}
+function drawStates() {
+  const by = byState({ noState: true }); const list = Object.entries(by).filter(([, x]) => x.d >= 100).map(([s, x]) => ({ s, r: 100 * x.l / x.d, d: x.d })).sort((a, b) => b.r - a.r).slice(0, 10);
+  mk('c2', { type: 'bar', data: { labels: list.map(x => x.s), datasets: [{ data: list.map(x => x.r), backgroundColor: list.map(x => !F.state || x.s === F.state ? C.late : C.grey), borderRadius: 2, barPercentage: .7 }] },
+    options: { indexAxis: 'y', onClick: (e, els) => { if (els.length) { const s = list[els[0].index].s; F.state = F.state === s ? null : s; update(); } }, onHover: hov,
+      plugins: { legend: { display: false }, tooltip: tipo(x => x.parsed.x.toFixed(2) + '% late · ' + fmt(list[x.dataIndex].d) + ' delivered orders') },
+      scales: { x: ax({ beginAtZero: true, ticks: { color: C.ink2, callback: v => v + '%' } }), y: ax({ grid: { display: false } }) } } });
+}
+function drawLateMonth() {
+  const rows = ROWS.filter(r => scope(r, { noMonth: true })); const by = {}; rows.forEach(r => { const x = by[r.m] = by[r.m] || { d: 0, l: 0 }; x.d += r.d; x.l += r.l; });
+  const ms = MONTHS.filter(m => !F.solid || SOLID(m)); const t = totals({ noMonth: !!F.month }); const tt = totals({ noMonth: true }); const overall = tt.d ? 100 * tt.l / tt.d : null;
+  mk('c3', { type: 'line', data: { labels: ms, datasets: [
+    { label: 'Late rate', data: ms.map(m => by[m] && by[m].d >= 100 ? 100 * by[m].l / by[m].d : null), borderColor: C.late, backgroundColor: C.late, borderWidth: 2, pointRadius: 2.5, tension: 0 },
+    { label: 'Overall', data: ms.map(() => overall), borderColor: C.ink2, borderWidth: 1, borderDash: [5, 4], pointRadius: 0 }] },
+    options: { interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: x => x.dataset.label + ': ' + (x.parsed.y == null ? 'n/a' : x.parsed.y.toFixed(2) + '%') }, backgroundColor: '#1c2530', padding: 9 } },
+      scales: { x: ax({ grid: { display: false }, ticks: { color: C.ink2, maxTicksLimit: 9, maxRotation: 0 } }), y: ax({ beginAtZero: true, ticks: { color: C.ink2, callback: v => v + '%' } }) } } });
+}
+function drawReviews() {
+  const box = $('rev'); box.innerHTML = '';
+  D.d4.forEach((r, i) => { const c = document.createElement('div'); c.className = 'c' + (i === 0 ? ' first' : ''); c.title = fmt(r.n) + ' reviewed orders · ' + r.low + '% rated 1-2 stars';
+    c.innerHTML = `<div class="val num">${r.avg.toFixed(2)}</div><div class="b"></div><div class="lb">${r.label}</div>`; box.appendChild(c); setTimeout(() => { c.querySelector('.b').style.height = (r.avg / 5 * 125) + 'px'; }, 150 + i * 80); });
+}
+
+/* ---------- solution page ---------- */
+function drawSolution() {
+  const t = +$('tgt').value / 100; $('tgtv').textContent = (t * 100).toFixed(2) + '%';
+  const by = byState({ noState: true, noMonth: true }); const all = totals({ noState: true, noMonth: true }); const avg = all.v / all.l;
+  const rows = Object.entries(by).filter(([, x]) => x.d >= 100).map(([s, x]) => ({ s, av: Math.max(0, x.l - t * x.d) })); const av = rows.reduce((a, x) => a + x.av, 0);
+  const top = rows.filter(x => x.av > 0).sort((a, b) => b.av - a.av).slice(0, 8);
+  $('skpis').innerHTML = kpi('Current late rate', (100 * all.l / all.d).toFixed(2) + '%', fmt(all.l) + ' of ' + fmt(all.d) + ' delivered', 'Derived', true) +
+    kpi('Target late rate', (t * 100).toFixed(2) + '%', 'set with the slider', 'Scenario') +
+    kpi('Late orders avoided', fmt(av), 'of ' + fmt(all.l) + ' late orders', 'Scenario') +
+    kpi('Order value no longer exposed', money(av * avg), 'avoided orders x R$ ' + avg.toFixed(2), 'Scenario');
+  $('snote').textContent = 'Late orders above the target rate in each state (100+ delivered orders) count as avoided; value uses the average item value of a late order. Not a forecast. The month and state filters on page 1 are ignored here.';
+  mk('c4', { type: 'bar', data: { labels: top.map(x => x.s), datasets: [{ data: top.map(x => x.av), backgroundColor: C.blue, borderRadius: 2, barPercentage: .7 }] },
+    options: { plugins: { legend: { display: false }, tooltip: tipo(x => fmt(x.parsed.y) + ' late orders avoided') }, scales: { x: ax({ grid: { display: false } }), y: ax({ beginAtZero: true }) } } });
+  const sh = Object.entries(by).map(([s, x]) => ({ s, l: x.l })).sort((a, b) => b.l - a.l); const top5 = sh.slice(0, 5), rest = sh.slice(5).reduce((a, x) => a + x.l, 0);
+  const pal = ['#2f557c', '#4a729c', '#7a9bbf', '#a6bfd8', '#cddbea', '#c9d0da'];
+  mk('c5', { type: 'doughnut', data: { labels: [...top5.map(x => x.s), 'Other states'], datasets: [{ data: [...top5.map(x => x.l), rest], backgroundColor: pal, borderColor: '#fff', borderWidth: 2 }] },
+    options: { cutout: '58%', plugins: { legend: { position: 'right', labels: { boxWidth: 10, boxHeight: 10, color: '#1c2530' } }, tooltip: { callbacks: { label: x => x.label + ': ' + fmt(x.parsed) + ' late orders (' + (100 * x.parsed / all.l).toFixed(1) + '%)' }, backgroundColor: '#1c2530', padding: 9 } } } });
+}
+
+function update() { renderChips(); renderKPIs(); drawSales(); drawStates(); drawLateMonth(); }
+function verify() {
+  const t = totals({ noMonth: true, noState: true });
+  const ok = Math.abs(t.g - VERIFIED.gmv) < .01 && t.o === VERIFIED.orders && t.l === VERIFIED.late && t.d === VERIFIED.measured;
+  $('check').innerHTML = ok ? '<b>✓ Totals verified</b> against the SQL and Python results: R$ 13,591,643.70 GMV, 99,441 orders, 6,534 late of 96,470 delivered.' : '<span style="color:#c07a54">Totals do not match the verified results.</span>';
+}
+
+/* ---------- pages ---------- */
+function go(name, push) {
+  if (!['evidence', 'solution', 'plan'].includes(name)) name = 'evidence';
+  const ids = { evidence: ['p1', 'tab-evidence'], solution: ['p2', 'tab-solution'], plan: ['p3', 'tab-plan'] };
+  for (const k in ids) { $(ids[k][0]).classList.toggle('on', k === name); $(ids[k][1]).setAttribute('aria-selected', k === name); }
+  if (push !== false) { try { history.replaceState(null, '', '#' + name); } catch (e) { } }
+  window.scrollTo(0, 0); if (name === 'evidence') update(); else if (name === 'solution') drawSolution();
+}
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
+addEventListener('hashchange', () => go(location.hash.slice(1), false));
+$('tgt').addEventListener('input', drawSolution);
+drawReviews(); verify(); go(location.hash.slice(1), false);
+document.querySelectorAll('.bx').forEach(b => b.addEventListener('click', () => { const col = b.parentElement, on = !col.classList.contains('focus'); document.querySelectorAll('.col').forEach(c => { c.classList.remove('focus'); c.classList.toggle('dim', on && c !== col); c.querySelector('.bx').setAttribute('aria-pressed', 'false'); }); if (on) { col.classList.add('focus'); b.setAttribute('aria-pressed', 'true'); } }));
+</script>
+</body>
+</html>

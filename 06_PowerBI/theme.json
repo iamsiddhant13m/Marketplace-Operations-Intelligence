@@ -1,0 +1,18 @@
+{
+  "name": "Marketplace Ops",
+  "dataColors": ["#2a6fbb", "#d9822b", "#c0392b", "#3a8f5c", "#8a8f98", "#7b61a6", "#4aa3a2", "#b8860b"],
+  "background": "#ffffff",
+  "foreground": "#1f2933",
+  "tableAccent": "#2a6fbb",
+  "good": "#3a8f5c",
+  "neutral": "#d9822b",
+  "bad": "#c0392b",
+  "textClasses": {
+    "title": {"fontFace": "Segoe UI Semibold", "fontSize": 14, "color": "#1f2933"},
+    "label": {"fontFace": "Segoe UI", "fontSize": 10, "color": "#52606d"},
+    "callout": {"fontFace": "Segoe UI Semibold", "fontSize": 24, "color": "#1f2933"}
+  },
+  "visualStyles": {
+    "*": {"*": {"title": [{"show": true, "fontFamily": "Segoe UI Semibold", "fontSize": 12}], "border": [{"show": false}]}}
+  }
+}
