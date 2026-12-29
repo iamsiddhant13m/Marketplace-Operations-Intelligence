@@ -1,3 +1,5 @@
 # GitHub language statistics
 # Count the SQL files (GitHub skips SQL unless asked to)
 *.sql linguist-detectable=true
+# Notebook files are mostly saved outputs (tables, charts), not source code, so leave them out of the language bar
+*.ipynb linguist-generated=true
